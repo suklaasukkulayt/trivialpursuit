@@ -25,30 +25,33 @@
         <article class="player-card">
             <h2>Player</h2>
             <img src="./graphics/player.png" class="player-image">
-            <p>Kerätyt aihealueet: 0/6</p>
+            <p>Collected categories: <strong id="player-category-count">0/6</strong></p>
+            <div id="player-categories" class="category-collection"></div>
 
-            <section class="question-panel">
+            <section id="question-panel" class="question-panel hidden">
             <h2>Category:</h2>
             <p id="category-text">Roll the dice!</p>
             <h2>Question:</h2>
             <p id="question-text">Roll the dice!</p>
 
-            <div id="answers" class="answers">
-                
-            </div>
+            <div id="answers" class="answers"></div>
+            <p id="feedback" aria-live="polite"></p>
             </section>
         </article>
 
         <section class="turn-panel">
-                <p>Vuorossa</p>
-                <h2>Pelaaja</h2>
+                <p>Turn</p>
+                <h2>Player</h2>
+
+                <button id="roll-button" type="button">Roll the dice</button>
                 <div id="dice" class="dice">Roll</div>
                 <div id="board" class="board"></div>
             </section>
 
             <article class="player-card">
-                <h2>Tekoäly</h2>
-                <p>Kerätyt aihealueet: 0/6</p>
+                <h2>AI</h2>
+                <img src="./graphics/ai.png" class="player-image">
+                <p>Collected categories: <strong id="ai-category-count">0/6</strong></p>
             </article>
     </section>
 

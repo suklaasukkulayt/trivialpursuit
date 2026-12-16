@@ -105,10 +105,6 @@ button:active{
     font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
 }
 
-.dice:hover {
-    background-color: rgb(210, 220, 228);
-}
-
 .player-image {
     width: 100px;
     height: 150px;
@@ -153,10 +149,48 @@ button:active{
     background-color: #111827;
 }
 
+.hidden {
+    display: none;
+}
+
+.category-collection {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem;
+    margin-top: 0.7rem;
+}
+
+.category-chip {
+    padding: 0.35rem 0.6rem;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: white;
+    opacity: 0.4;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.category-chip.collected {
+    opacity: 1;
+    border-color: #111827;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.answerButton:disabled {
+    opacity: 1;
+    cursor: default;
+}
+
 
 [data-category="maantieto"] {background-color: #205ea5;}
 [data-category="yleistieto"] {background-color: #d70d7c;}
 [data-category="historia"] {background-color: #e91908;}
-[data-category="kulttuuri"] {background-color: #753ca9;}
+[data-category="taide ja kulttuuri"] {background-color: #753ca9;}
 [data-category="tiede"] {background-color: #03923c;}
 [data-category="urheilu"] {background-color: #eb700a;}
