@@ -1,5 +1,5 @@
 body{
-    background-color: #ffb742;
+    background-color: rgb(57, 57, 194);
     margin: 0;
     color: blue;
     text-align: center;
@@ -61,13 +61,15 @@ p, label{
 }
 
 .answerButton.correct {
-    background-color: #03923c;
-    border-color: cornsilk;
+    background-color: #56be80cc;
+    border-color: #03923c;
+    cursor: default;
 }
 
 .answerButton.incorrect {
-    background-color: #e91908;
-    border-color: cornsilk;
+    background-color: #dd594dce;
+    border-color: #e91908;
+    cursor: default;
 }
 
 button {

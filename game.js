@@ -138,18 +138,25 @@ function showQuestion(question, category){
         button.textContent = answer;
         button.addEventListener("click", () => {
             checkAnswer(index, question, button);
-            
             console.log("Clicked: " + answer + " Index: " + index);
         });
         answersElement.append(button);
     });
 }
 
-function checkAnswer(index, question, button) {
-    if (index != question.correctAnswer){
-        button.classList.add("incorrect");
-    } else {
+function checkAnswer(selectedIndex, question, button) {
+    const isCorrect = selectedIndex === question.correctAnswer
+    console.log("Correct: " + isCorrect);
+
+    const answerButtons = answersElement.querySelectorAll(".answerButton");
+    answerButtons.forEach((button) => {
+        button.disabled = true;
+    })
+
+    if (isCorrect){
         button.classList.add("correct");
+    } else {
+        button.classList.add("incorrect");
     }
 }
 
