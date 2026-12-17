@@ -11,14 +11,28 @@ const BOARD_SIZE = 18;
 const API_URL = "https://oma-trivia-api-0f8ffa1eed2e.herokuapp.com/api/questions";
 const boardElement = document.querySelector("#board");
 const diceElement = document.querySelector("#dice");
-const questionText = document.querySelector("#question-text");
-const categoryText = document.querySelector("#category-text");
-const answersElement = document.querySelector("#answers");
 const rollButton = document.querySelector("#roll-button");
-const questionPanel = document.querySelector("#question-panel");
-const feedbackElement = document.querySelector("#feedback");
+const playerQuestionUI = {
+    panel: document.querySelector("#player-question-panel"),
+    category: document.querySelector("#player-question-category"),
+    text: document.querySelector("#player-question-text"),
+    answers: document.querySelector("#player-answers"),
+    feedback: document.querySelector("#player-feedback")
+};
+
+const aiQuestionUI = {
+    panel: document.querySelector("#ai-question-panel"),
+    category: document.querySelector("#ai-question-category"),
+    text: document.querySelector("#ai-question-text"),
+    answers: document.querySelector("#ai-answers"),
+    feedback: document.querySelector("#ai-feedback")
+};
 const playerCategoryCount = document.querySelector("#player-category-count");
 const playerCategories = document.querySelector("#player-categories");
+const aiCategoryCount = document.querySelector("#ai-category-count");
+const aiCategories = document.querySelector("#ai-categories");
+const turnName = document.querySelector("#turn-name");
+const aiLevelSelect = document.querySelector("#ai-level");
 const gameState = {
     player: {
         name: "Player",
@@ -35,11 +49,12 @@ const gameState = {
 
 let canRollDice = true;
 let gameEnded = false;
-
 rollButton.addEventListener("click", rollDice);
 createBoard();
 updateTokens();
 updatePlayerCard();
+updateAiCard();
+updateTurnUI();
 
 function createBoardCoordinates(){
     const coordinates = [];
@@ -83,20 +98,28 @@ function createBoard(){
     }
 }
 
+
 function updateTokens() {
     document.querySelectorAll(".token").forEach((token) => {
         token.remove();
     });
-    const currentSpace = document.querySelector(`[data-space-index = "${gameState.player.position}"]`);
-    const token = document.createElement("span");
+    addToken(gameState.player.position, "P", "player-token");
+    addToken(gameState.ai.position, "AI", "ai-token");
+}
 
-    token.className = "token player-token";
-    token.textContent = "P";
-    currentSpace.append(token);
+function addToken(position, text, className) {
+    const space = document.querySelector(`[data-space-index="${position}"]`);
+    if (!space){
+        return;
+    }
+    const token = document.createElement("span");
+    token.className = `token ${className}`;
+    token.textContent = text;
+    space.append(token);
 }
 
 async function rollDice() {
-    if (!canRollDice || gameEnded){
+    if (!canRollDice || gameEnded || gameState.currentTurn !== "player") {
         return;
     }
     canRollDice = false;
@@ -115,91 +138,114 @@ async function rollDice() {
     await movePlayer(result);
 }
 
+
+function updateTurnUI() {
+    if (gameState.currentTurn === "player") {
+        turnName.textContent = "Player";
+        rollButton.disabled = !canRollDice;
+    } else if (gameState.currentTurn === "ai") {
+        turnName.textContent = "AI";
+        rollButton.disabled = true;
+    } else {
+        rollButton.disabled = true;
+    }
+}
+
+function hideQuestionPanels() {
+    playerQuestionUI.panel.classList.add("hidden");
+    aiQuestionUI.panel.classList.add("hidden");
+}
+
 async function movePlayer(steps){
     const player = gameState.player;
-    let category = getCategoryAtPosition(player.position);;
+    let category;
 
     for (let stepsMoved = 0; stepsMoved < steps; stepsMoved += 1) {
         player.position = (player.position + 1) % BOARD_SIZE;
         updateTokens();
         category = getCategoryAtPosition(player.position);
-        console.log(category);
-        categoryText.textContent = category.name;
-
+        playerQuestionUI.category.textContent = category.name;
         await new Promise(resolve => setTimeout(resolve, 300));
     }
-
-    questionPanel.classList.remove("hidden");
-    categoryText.textContent = category.name;
-    questionText.textContent = "Generating question...";
-    answersElement.innerHTML = "";
-    feedbackElement.textContent = "";
+    hideQuestionPanels();
+    playerQuestionUI.panel.classList.remove("hidden");
+    playerQuestionUI.category.textContent = category.name;
+    playerQuestionUI.text.textContent = "Generating question...";
+    playerQuestionUI.answers.innerHTML = "";
+    playerQuestionUI.feedback.textContent = "";
     try {
         const question = await fetchQuestion(category.id);
         console.log(question);
-        showQuestion(question, category);
+        showPlayerQuestion(question, category);
         
     } catch(error) {
         console.log(error);
-        questionText.textContent = "ABORT MISSION: " + error + " (Question load failed!)";
-        feedbackElement.textContent = error.message;
+        playerQuestionUI.text.textContent = "ABORT MISSION: " + error + " (Question load failed!)";
+        layerQuestionUI.feedback.textContent = error.message;
         canRollDice = true;
-        rollButton.disabled = false;
+        updateTurnUI();
     }
 }
 
-function showQuestion(question, category){
-    questionPanel.classList.remove("hidden");
-    feedbackElement.textContent = "";
-    categoryText.textContent = category.name;
-    questionText.textContent = question.question;
-    answersElement.innerHTML = "";
+function showPlayerQuestion(question, category){
+    hideQuestionPanels();
+    playerQuestionUI.panel.classList.remove("hidden");
+    playerQuestionUI.category.textContent = category.name;
+    playerQuestionUI.text.textContent = question.question;
+    playerQuestionUI.answers.innerHTML = "";
+    playerQuestionUI.feedback.textContent = "";
 
     question.answers.forEach((answer, index)=>{
         const button = document.createElement("button");
         button.className = "answerButton";
         button.textContent = answer;
         button.addEventListener("click", () => {
-            checkAnswer(index, question, category);
+            checkPlayerAnswer(index, question, category);
         });
-        answersElement.append(button);
+        playerQuestionUI.answers.append(button);
     });
 }
 
-function checkAnswer(selectedIndex, question, category) {
-    const isCorrect = selectedIndex === question.correctAnswer
-    const answerButtons = answersElement.querySelectorAll(".answerButton");
-    answerButtons.forEach((button) => {
-        button.disabled = true;
-    })
 
-    if (!isCorrect){
-        answerButtons[selectedIndex].classList.add("incorrect");
+function checkPlayerAnswer(selectedIndex, question, category) {
+    const isCorrect = selectedIndex === question.correctAnswer;
+    const buttons = playerQuestionUI.answers.querySelectorAll(".answerButton");
+    buttons.forEach((button) => {
+        button.disabled = true;
+    });
+
+    if (!isCorrect) {
+        buttons[selectedIndex].classList.add("incorrect");
     }
-    answerButtons[question.correctAnswer].classList.add("correct");
+    buttons[question.correctAnswer].classList.add("correct");
     const explanation = question.explanation ? " " + question.explanation : "";
+
     if (isCorrect) {
         gameState.player.collectedCategories.add(category.id);
-        feedbackElement.textContent = "Correct!" + explanation;
+        playerQuestionUI.feedback.textContent = "Correct!" + explanation;
         updatePlayerCard();
 
         if (hasWon(gameState.player)) {
             endGame("Player");
             return;
         }
-    } else {
-        const correctAnswerText = question.answers[question.correctAnswer];
-        feedbackElement.textContent = "Incorrect. The correct answer was " + correctAnswerText + "." + explanation;
+
+        gameState.currentTurn = "player";
+        canRollDice = true;
+        updateTurnUI();
+        return;
     }
-    canRollDice = true;
-    rollButton.disabled = false;
+    const correctAnswerText = question.answers[question.correctAnswer];
+    playerQuestionUI.feedback.textContent = "Incorrect. The correct answer was " + correctAnswerText + ". AI's turn!";
+    gameState.currentTurn = "ai";
+    canRollDice = false;
+    updateTurnUI();
+    setTimeout(() => { playAiTurn(); }, 2200);
 }
 
-
-function updatePlayerCard() {
-    const player = gameState.player;
-    playerCategoryCount.textContent = `${player.collectedCategories.size} / ${CATEGORIES.length}`;
-    playerCategories.innerHTML = "";
+function updateCategoryCard(participant, countElement, categoriesElement) {
+    categoriesElement.innerHTML = "";
+    countElement.textContent = `${participant.collectedCategories.size} / ${CATEGORIES.length}`;
 
     CATEGORIES.forEach((category) => {
         const chip = document.createElement("span");
@@ -207,14 +253,21 @@ function updatePlayerCard() {
         chip.dataset.category = category.id;
         chip.textContent = category.name;
 
-        if (player.collectedCategories.has(category.id)) {
+        if (participant.collectedCategories.has(category.id)) {
             chip.classList.add("collected");
         }
 
-        playerCategories.append(chip);
+        categoriesElement.append(chip);
     });
 }
 
+function updatePlayerCard() {
+    updateCategoryCard(gameState.player, playerCategoryCount, playerCategories);
+}
+
+function updateAiCard() {
+    updateCategoryCard( gameState.ai, aiCategoryCount, aiCategories);
+}
 
 function hasWon(participant) {
     return participant.collectedCategories.size === CATEGORIES.length;
@@ -223,9 +276,10 @@ function hasWon(participant) {
 function endGame(winnerName) {
     gameEnded = true;
     canRollDice = false;
+    gameState.currentTurn = "gameOver";
     rollButton.disabled = true;
-    questionPanel.classList.add("hidden");
-
+    hideQuestionPanels();
+    turnName.textContent = `${winnerName} wins!`;
     alert(`${winnerName} won the game!`);
 }
 
@@ -261,4 +315,134 @@ async function fetchQuestion(category) {
         throw new Error("Backend did not return a question.");
     }
     return data.questions[0];
+}
+
+
+const AI_LEVELS = {
+    aloittelija: 0.35,
+    keskitaso: 0.60,
+    asiantuntija: 0.85
+};
+
+function getAiSuccessRate() {
+    const selectedLevel = aiLevelSelect.value;
+    return AI_LEVELS[selectedLevel] ?? 0.60;
+}
+
+function wait(milliseconds) {
+    return new Promise((resolve) => {
+        setTimeout(resolve, milliseconds);
+    });
+}
+
+async function playAiTurn() {
+    if (gameState.currentTurn !== "ai" || gameEnded) {
+        return;
+    }
+
+    hideQuestionPanels();
+    const result = Math.floor(Math.random() * 6) + 1;
+    diceElement.textContent = result;
+    await wait(700);
+    await moveAi(result);
+}
+
+
+async function moveAi(steps) {
+    gameState.ai.position = (gameState.ai.position + steps) % BOARD_SIZE;
+    updateTokens();
+    const category = getCategoryAtPosition(gameState.ai.position);
+    aiQuestionUI.panel.classList.remove("hidden");
+    aiQuestionUI.category.textContent = category.name;
+    aiQuestionUI.text.textContent = "Generating question...";
+    aiQuestionUI.answers.innerHTML = "";
+    aiQuestionUI.feedback.textContent = "";
+
+    try {
+        const question = await fetchQuestion(category.id);
+        showAiQuestion(question, category);
+        await wait(2300);
+        await answerAiQuestion(question, category);
+    } catch (error) {
+        console.error(error);
+        aiQuestionUI.text.textContent = "Question load failed!";
+        aiQuestionUI.feedback.textContent = error.message;
+        await wait(2300);
+        gameState.currentTurn = "player";
+        canRollDice = true;
+        hideQuestionPanels();
+        updateTurnUI();
+    }
+}
+
+
+function showAiQuestion(question, category) {
+    hideQuestionPanels();
+    aiQuestionUI.panel.classList.remove("hidden");
+    aiQuestionUI.category.textContent = category.name;
+    aiQuestionUI.text.textContent = question.question;
+    aiQuestionUI.answers.innerHTML = "";
+    aiQuestionUI.feedback.textContent = "AI is thinking...";
+
+    question.answers.forEach((answer) => {
+        const button = document.createElement("button");
+        button.className = "answerButton";
+        button.textContent = answer;
+        button.disabled = true;
+        aiQuestionUI.answers.append(button);
+    });
+}
+
+
+function chooseAiAnswer(question, aiWasCorrect) {
+    if (aiWasCorrect) {
+        return question.correctAnswer;
+    }
+
+    const wrongIndexes = question.answers .map((answer, index) => index).filter((index) => index !== question.correctAnswer);
+    if (wrongIndexes.length === 0) {
+        return question.correctAnswer;
+    }
+
+    const randomIndex = Math.floor(Math.random() * wrongIndexes.length);
+    return wrongIndexes[randomIndex];
+}
+
+
+async function answerAiQuestion(question, category) {
+    if (gameEnded || gameState.currentTurn !== "ai") {
+        return;
+    }
+
+    const successRate = getAiSuccessRate();
+    const aiWasCorrect = Math.random() < successRate;
+    const selectedIndex = chooseAiAnswer(question, aiWasCorrect);
+    const buttons = aiQuestionUI.answers.querySelectorAll(".answerButton");
+
+    buttons[selectedIndex].classList.add(aiWasCorrect ? "correct" : "incorrect");
+    buttons[question.correctAnswer].classList.add("correct");
+
+    if (aiWasCorrect) {
+        gameState.ai.collectedCategories.add(category.id);
+        updateAiCard();
+        aiQuestionUI.feedback.textContent = "AI answered correctly and gets another turn!";
+
+        if (hasWon(gameState.ai)) {
+            endGame("AI");
+            return;
+        }
+
+        gameState.currentTurn = "ai";
+        await wait(1800);
+        playAiTurn();
+        return;
+    }
+
+    const correctAnswerText = question.answers[question.correctAnswer];
+    aiQuestionUI.feedback.textContent = "AI answered incorrectly. The correct answer was " + correctAnswerText + ". Your turn!";
+    gameState.currentTurn = "player";
+    await wait(1800);
+    hideQuestionPanels();
+    canRollDice = true;
+    updateTurnUI();
 }

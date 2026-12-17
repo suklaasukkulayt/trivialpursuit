@@ -13,11 +13,18 @@
         <h1>Trivial Pursuit</h1>
     <p>Collect all six categories</p>
 
-    <label for="difficulty">Difficulty:</label>
+    <label for="difficulty">Question difficulty:</label>
     <select name="difficulty" id="difficulty">
         <option value="helppo">Easy</option>
         <option value="keskitaso">Normal</option>
         <option value="vaikea">Hard</option>
+    </select>
+
+    <label for="ai-level">AI difficulty:</label>
+    <select id="ai-level" class="ai-level-select">
+        <option value="aloittelija">Beginner</option>
+        <option value="keskitaso" selected>Normal</option>
+        <option value="asiantuntija">Expert</option>
     </select>
     </header>
     
@@ -28,23 +35,23 @@
             <p>Collected categories: <strong id="player-category-count">0/6</strong></p>
             <div id="player-categories" class="category-collection"></div>
 
-            <section id="question-panel" class="question-panel hidden">
+            <section id="player-question-panel" class="question-panel hidden">
             <h2>Category:</h2>
-            <p id="category-text">Roll the dice!</p>
+            <p id="player-question-category">Roll the dice!</p>
             <h2>Question:</h2>
-            <p id="question-text">Roll the dice!</p>
+            <p id="player-question-text">Roll the dice!</p>
 
-            <div id="answers" class="answers"></div>
-            <p id="feedback" aria-live="polite"></p>
+            <div id="player-answers" class="answers"></div>
+            <p id="player-feedback" aria-live="polite"></p>
             </section>
         </article>
 
         <section class="turn-panel">
                 <p>Turn</p>
-                <h2>Player</h2>
+                <h2 id="turn-name">Player</h2>
 
                 <button id="roll-button" type="button">Roll the dice</button>
-                <div id="dice" class="dice">Roll</div>
+                <div id="dice" class="dice">-</div>
                 <div id="board" class="board"></div>
             </section>
 
@@ -52,6 +59,17 @@
                 <h2>AI</h2>
                 <img src="./graphics/ai.png" class="player-image">
                 <p>Collected categories: <strong id="ai-category-count">0/6</strong></p>
+                <div id="ai-categories" class="category-collection"></div>
+
+                <section id="ai-question-panel" class="question-panel hidden">
+                    <h2>Category:</h2>
+                    <p id="ai-question-category">Category</p>
+                    <h2>Question:</h2>
+                    <p id="ai-question-text">Question</p>
+
+                    <div id="ai-answers" class="answers"></div>
+                    <p id="ai-feedback" aria-live="polite"></p>
+                </section>
             </article>
     </section>
 

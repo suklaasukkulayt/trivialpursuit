@@ -187,6 +187,18 @@ button:disabled {
     cursor: default;
 }
 
+.ai-token {
+    background-color: #205ea5;
+    right: 2rem;
+}
+
+.ai-level-select {
+    border-color: #8297b8;
+    border-radius: 0.5rem;
+    padding: 0.25rem;
+    margin-bottom: 0.5rem;
+}
+
 
 [data-category="maantieto"] {background-color: #205ea5;}
 [data-category="yleistieto"] {background-color: #d70d7c;}
