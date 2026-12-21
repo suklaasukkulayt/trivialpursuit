@@ -19,12 +19,49 @@ p, label{
     padding: 1rem;
 }
 
-.player-card,
-.turn-panel{
+.player-card, .turn-panel{
     background-color: azure;
     border: 2px dashed greenyellow;
     border-radius: 0.9rem;
     padding: 1rem;
+}
+
+#player-question-panel {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.3s ease, transform 0.3s ease, display 0.3s allow-discrete;
+}
+
+#player-question-panel.hidden{
+    display: none;
+    opacity: 0;
+    transform: translateY(-10px);
+}
+
+@starting-style {
+    #player-question-panel{
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+}
+
+#ai-question-panel {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.3s ease, transform 0.3s ease, display 0.3s allow-discrete;
+}
+
+#ai-question-panel.hidden{
+    display: none;
+    opacity: 0;
+    transform: translateY(-10px);
+}
+
+@starting-style {
+    #ai-question-panel{
+        opacity: 0;
+        transform: translateY(-10px);
+    }
 }
 
 .turn-panel{
@@ -107,7 +144,12 @@ button:active{
 
 .player-image {
     width: 100px;
-    height: 150px;
+    height: auto;
+}
+
+.ai-image {
+    width: 170px;
+    height: auto;
 }
 
 .board {
@@ -197,6 +239,14 @@ button:disabled {
     border-radius: 0.5rem;
     padding: 0.25rem;
     margin-bottom: 0.5rem;
+    margin-right: 20px;
+}
+
+#game-settings {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    background-color: darkslategrey;
+    border-radius: 1rem;
 }
 
 

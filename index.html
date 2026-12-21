@@ -9,23 +9,35 @@
 </head>
 <body>
 
-    <header class="game-header">
-        <h1>Trivial Pursuit</h1>
-    <p>Collect all six categories</p>
+    <header class="game-header" id="game-header">
+        <h1 style="margin-bottom: 0;">Trivial Pursuit</h1>
+        <p style="margin-top: 0;">Collect all six categories</p>
 
-    <label for="difficulty">Question difficulty:</label>
-    <select name="difficulty" id="difficulty">
-        <option value="helppo">Easy</option>
-        <option value="keskitaso">Normal</option>
-        <option value="vaikea">Hard</option>
-    </select>
+        <div id="game-settings">
+            <label for="difficulty">Question difficulty:</label>
+            <select name="difficulty" id="difficulty" class="ai-level-select">
+                <option value="helppo">Easy</option>
+                <option value="keskitaso" selected>Normal</option>
+                <option value="vaikea">Hard</option>
+            </select>
 
-    <label for="ai-level">AI difficulty:</label>
-    <select id="ai-level" class="ai-level-select">
-        <option value="aloittelija">Beginner</option>
-        <option value="keskitaso" selected>Normal</option>
-        <option value="asiantuntija">Expert</option>
-    </select>
+            <label for="ai-level">AI difficulty:</label>
+            <select id="ai-level" class="ai-level-select">
+                <option value="aloittelija">Beginner</option>
+                <option value="keskitaso" selected>Normal</option>
+                <option value="asiantuntija">Expert</option>
+            </select>
+
+            <label for="range">Age group:</label>
+            <select id="range" name="range" class="ai-level-select">
+                <option value="10-12">10-12</option>
+                <option value="13-15">13-15</option>
+                <option value="16-18">16-18</option>
+            </select>
+            
+            <br>
+            <button id="start-button">Start!</button>
+        </div>
     </header>
     
     <section class="status-panel">
@@ -36,10 +48,10 @@
             <div id="player-categories" class="category-collection"></div>
 
             <section id="player-question-panel" class="question-panel hidden">
-            <h2>Category:</h2>
-            <p id="player-question-category">Roll the dice!</p>
-            <h2>Question:</h2>
-            <p id="player-question-text">Roll the dice!</p>
+            <h2 style="margin-bottom: 0;">Category:</h2>
+            <p id="player-question-category" style="margin-top: 0;">Roll the dice!</p>
+            <h2 style="margin-bottom: 0;">Question:</h2>
+            <p id="player-question-text" style="margin-top: 0;">Roll the dice!</p>
 
             <div id="player-answers" class="answers"></div>
             <p id="player-feedback" aria-live="polite"></p>
@@ -47,17 +59,17 @@
         </article>
 
         <section class="turn-panel">
-                <p>Turn</p>
-                <h2 id="turn-name">Player</h2>
+                <p style="margin-bottom: 0;">Turn</p>
+                <h2 id="turn-name" style="margin-top: 0;">Player</h2>
 
-                <button id="roll-button" type="button">Roll the dice</button>
+                <button id="roll-button" type="button" disabled>Roll the dice</button>
                 <div id="dice" class="dice">-</div>
                 <div id="board" class="board"></div>
             </section>
 
             <article class="player-card">
                 <h2>AI</h2>
-                <img src="./graphics/ai.png" class="player-image">
+                <img src="./graphics/ai.png" class="ai-image">
                 <p>Collected categories: <strong id="ai-category-count">0/6</strong></p>
                 <div id="ai-categories" class="category-collection"></div>
 

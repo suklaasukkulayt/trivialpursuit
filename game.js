@@ -10,8 +10,10 @@ const CATEGORIES = [
 const BOARD_SIZE = 18;
 const API_URL = "https://oma-trivia-api-0f8ffa1eed2e.herokuapp.com/api/questions";
 const boardElement = document.querySelector("#board");
+const headerElement = document.querySelector("#game-header")
 const diceElement = document.querySelector("#dice");
 const rollButton = document.querySelector("#roll-button");
+const startButton = document.querySelector("#start-button");
 const playerQuestionUI = {
     panel: document.querySelector("#player-question-panel"),
     category: document.querySelector("#player-question-category"),
@@ -47,9 +49,10 @@ const gameState = {
     currentTurn: "player"
 };
 
-let canRollDice = true;
+let canRollDice = false;
 let gameEnded = false;
 rollButton.addEventListener("click", rollDice);
+startButton.addEventListener("click", () => rollDice("start"));
 createBoard();
 updateTokens();
 updatePlayerCard();
@@ -83,13 +86,11 @@ function createBoard(){
     const coordinates = createBoardCoordinates();
 
     for(let index = 0; index < BOARD_SIZE; index +=1){
-        
         const category = CATEGORIES[index % CATEGORIES.length];
         const coordinate = coordinates[index];
         const space = document.createElement("div");
         space.className = "space";
         space.dataset.spaceIndex = index;
-
         space.style.gridColumn = coordinate.column;
         space.style.gridRow = coordinate.row;
         space.dataset.category = category.id;
@@ -118,24 +119,31 @@ function addToken(position, text, className) {
     space.append(token);
 }
 
-async function rollDice() {
-    if (!canRollDice || gameEnded || gameState.currentTurn !== "player") {
+async function rollDice(start) {
+    if (start === "start"){
+        startButton.disabled = true;
+        document.getElementById("difficulty").disabled = true;
+        document.getElementById("ai-level").disabled = true;
+        document.getElementById("range").disabled = true;
+    }
+    if ((!canRollDice && start !== "start") || gameEnded || gameState.currentTurn !== "player") {
         return;
-    }
-    canRollDice = false;
-    rollButton.disabled = true;
-    console.log("Rolled dice! :O");
-    const result = Math.floor(Math.random() * 6) + 1;
-    console.log(result);
+    } else {
+        canRollDice = false;
+        rollButton.disabled = true;
+        console.log("Rolled dice! :O");
+        const result = Math.floor(Math.random() * 6) + 1;
+        console.log(result);
 
-    for (let roll = 0; roll < 10; roll += 1) {
-        diceElement.textContent = Math.floor(Math.random() * 6) + 1;
-        await new Promise(resolve => setTimeout(resolve, 80));
-    }
+        for (let roll = 0; roll < 10; roll += 1) {
+            diceElement.textContent = Math.floor(Math.random() * 6) + 1;
+            await new Promise(resolve => setTimeout(resolve, 80));
+        }
 
-    diceElement.textContent = result;
-    await new Promise(resolve => setTimeout(resolve, 300));
-    await movePlayer(result);
+        diceElement.textContent = result;
+        await new Promise(resolve => setTimeout(resolve, 300));
+        await movePlayer(result);
+    }
 }
 
 
@@ -177,11 +185,14 @@ async function movePlayer(steps){
         const question = await fetchQuestion(category.id);
         console.log(question);
         showPlayerQuestion(question, category);
-        
     } catch(error) {
         console.log(error);
         playerQuestionUI.text.textContent = "ABORT MISSION: " + error + " (Question load failed!)";
-        layerQuestionUI.feedback.textContent = error.message;
+        if (error.status === 429){
+            playerQuestionUI.feedback.textContent = "Too many requests, wait 15 minutes and try again";
+        } else {
+            playerQuestionUI.feedback.textContent = error.message;
+        }
         canRollDice = true;
         updateTurnUI();
     }
@@ -266,7 +277,7 @@ function updatePlayerCard() {
 }
 
 function updateAiCard() {
-    updateCategoryCard( gameState.ai, aiCategoryCount, aiCategories);
+    updateCategoryCard(gameState.ai, aiCategoryCount, aiCategories);
 }
 
 function hasWon(participant) {
@@ -281,6 +292,13 @@ function endGame(winnerName) {
     hideQuestionPanels();
     turnName.textContent = `${winnerName} wins!`;
     alert(`${winnerName} won the game!`);
+    const button = document.createElement("button");
+    button.className = "answerButton";
+    button.textContent = "New game?";
+        button.addEventListener("click", () => {
+            window.location.reload();
+        });
+    headerElement.append(button);
 }
 
 
@@ -289,6 +307,7 @@ function getCategoryAtPosition(position){
 }
 
 const difficultySelect = document.getElementById("difficulty");
+const ageGroup = document.getElementById("range");
 
 async function fetchQuestion(category) {
     const response = await fetch(API_URL,{
@@ -299,20 +318,22 @@ async function fetchQuestion(category) {
         body: JSON.stringify({
             category: category,
             difficulty: difficultySelect.value,
-            ageGroup: "10-12",
+            ageGroup: ageGroup.value,
             count: 1,
             language: "englanti"
         })
     });
 
-    if(!response.ok){
-        throw new Error(`Question search failed with error: (${response.status})`);
+    if (!response.ok){
+        let error = new Error(`Question search failed with error: (${response.status})`);
+        error.status = response.status;
+        throw error;
     }
 
     const data = await response.json();
     console.log(data);
     if (!Array.isArray(data.questions) || !data.questions[0]) {
-        throw new Error("Backend did not return a question.");
+        throw new Error("Backend didn't return a question.");
     }
     return data.questions[0];
 }
@@ -365,7 +386,11 @@ async function moveAi(steps) {
         await answerAiQuestion(question, category);
     } catch (error) {
         console.error(error);
-        aiQuestionUI.text.textContent = "Question load failed!";
+        if (error.status === 429){
+            aiQuestionUI.text.textContent = "Question load failed! Too many requests, wait 15 minutes and try again";
+        } else{
+            aiQuestionUI.text.textContent = "Question load failed!";
+        }
         aiQuestionUI.feedback.textContent = error.message;
         await wait(2300);
         gameState.currentTurn = "player";
@@ -433,7 +458,7 @@ async function answerAiQuestion(question, category) {
         }
 
         gameState.currentTurn = "ai";
-        await wait(1800);
+        await wait(2300);
         playAiTurn();
         return;
     }
