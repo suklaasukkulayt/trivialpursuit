@@ -59,22 +59,29 @@ updatePlayerCard();
 updateAiCard();
 updateTurnUI();
 
-function createBoardCoordinates(){
+function getBoardDimensions() {
+    if (window.innerWidth <= 1350) {
+        return { cols: 5, rows: 6 };
+    }
+    return { cols: 7, rows: 4 };
+}
+
+function createBoardCoordinates(cols, rows){
     const coordinates = [];
 
-    for(let column = 1; column <= 7; column += 1){
+    for(let column = 1; column <= cols; column += 1){
         coordinates.push({row:1, column});
     }
 
-    for(let row = 2; row <= 4; row += 1){
-        coordinates.push({row, column: 7});
+    for(let row = 2; row <= rows; row += 1){
+        coordinates.push({row, column: cols});
     }
 
-    for(let column = 6; column >= 1; column -= 1){
-        coordinates.push({row:4, column});
+    for(let column = cols - 1; column >= 1; column -= 1){
+        coordinates.push({row: rows, column});
     }
 
-    for(let row = 3; row >= 2; row -= 1){
+    for(let row = rows - 1; row >= 2; row -= 1){
         coordinates.push({row, column: 1});
     }
 
@@ -82,23 +89,35 @@ function createBoardCoordinates(){
     return coordinates;
 }
 
+function positionBoardSpaces() {
+    const { cols, rows } = getBoardDimensions();
+    const coordinates = createBoardCoordinates(cols, rows);
+    const spaces = boardElement.querySelectorAll(".space");
+
+    spaces.forEach((space, index) => {
+        const coordinate = coordinates[index];
+        if (coordinate) {
+            space.style.gridColumn = coordinate.column;
+            space.style.gridRow = coordinate.row;
+        }
+    });
+}
+
 function createBoard(){
-    const coordinates = createBoardCoordinates();
+    boardElement.innerHTML = "";
 
     for(let index = 0; index < BOARD_SIZE; index +=1){
         const category = CATEGORIES[index % CATEGORIES.length];
-        const coordinate = coordinates[index];
         const space = document.createElement("div");
         space.className = "space";
         space.dataset.spaceIndex = index;
-        space.style.gridColumn = coordinate.column;
-        space.style.gridRow = coordinate.row;
         space.dataset.category = category.id;
         space.textContent = category.name;
         boardElement.append(space);
     }
+    positionBoardSpaces();
 }
-
+window.addEventListener("resize", positionBoardSpaces);
 
 function updateTokens() {
     document.querySelectorAll(".token").forEach((token) => {
@@ -247,11 +266,11 @@ function checkPlayerAnswer(selectedIndex, question, category) {
         return;
     }
     const correctAnswerText = question.answers[question.correctAnswer];
-    playerQuestionUI.feedback.textContent = "Incorrect. The correct answer was " + correctAnswerText + ". AI's turn!";
+    playerQuestionUI.feedback.textContent = "Incorrect, the correct answer was " + correctAnswerText + ". " + question.explanation + " AI's turn!";
     gameState.currentTurn = "ai";
     canRollDice = false;
     updateTurnUI();
-    setTimeout(() => { playAiTurn(); }, 2200);
+    setTimeout(() => { playAiTurn(); }, 4000);
 }
 
 function updateCategoryCard(participant, countElement, categoriesElement) {
@@ -335,9 +354,19 @@ async function fetchQuestion(category) {
     if (!Array.isArray(data.questions) || !data.questions[0]) {
         throw new Error("Backend didn't return a question.");
     }
-    return data.questions[0];
+    return randomizeAnswers(data.questions[0]);
 }
 
+function randomizeAnswers(question) {
+    const answers = question.answers.map((text, originalIndex) => ({ text, originalIndex }));
+
+    for (let i = answers.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [answers[i], answers[j]] = [answers[j], answers[i]];
+    }
+
+    return { ...question, answers: answers.map(answer => answer.text), correctAnswer: answers.findIndex(answer => answer.originalIndex === question.correctAnswer) };
+}
 
 const AI_LEVELS = {
     aloittelija: 0.35,
@@ -363,16 +392,23 @@ async function playAiTurn() {
 
     hideQuestionPanels();
     const result = Math.floor(Math.random() * 6) + 1;
-    diceElement.textContent = result;
+    for (let roll = 0; roll < 10; roll += 1) {
+        diceElement.textContent = Math.floor(Math.random() * 6) + 1;
+        await new Promise(resolve => setTimeout(resolve, 80));
+    }
     await wait(700);
     await moveAi(result);
 }
 
-
+let category;
 async function moveAi(steps) {
-    gameState.ai.position = (gameState.ai.position + steps) % BOARD_SIZE;
-    updateTokens();
-    const category = getCategoryAtPosition(gameState.ai.position);
+    for (let stepsMoved = 0; stepsMoved < steps; stepsMoved += 1) {
+        gameState.ai.position = (gameState.ai.position + 1) % BOARD_SIZE;
+        updateTokens();
+        category = getCategoryAtPosition(gameState.ai.position);
+        aiQuestionUI.category.textContent = category.name;
+        await new Promise(resolve => setTimeout(resolve, 300));
+    }
     aiQuestionUI.panel.classList.remove("hidden");
     aiQuestionUI.category.textContent = category.name;
     aiQuestionUI.text.textContent = "Generating question...";
@@ -450,7 +486,7 @@ async function answerAiQuestion(question, category) {
     if (aiWasCorrect) {
         gameState.ai.collectedCategories.add(category.id);
         updateAiCard();
-        aiQuestionUI.feedback.textContent = "AI answered correctly and gets another turn!";
+        aiQuestionUI.feedback.textContent = "AI answered correctly and gets another turn! " + question.explanation;
 
         if (hasWon(gameState.ai)) {
             endGame("AI");
@@ -464,7 +500,7 @@ async function answerAiQuestion(question, category) {
     }
 
     const correctAnswerText = question.answers[question.correctAnswer];
-    aiQuestionUI.feedback.textContent = "AI answered incorrectly. The correct answer was " + correctAnswerText + ". Your turn!";
+    aiQuestionUI.feedback.textContent = "AI answered incorrectly. The correct answer was " + correctAnswerText + ". " + question.explanation + " Your turn!";
     gameState.currentTurn = "player";
     await wait(1800);
     hideQuestionPanels();

@@ -1,11 +1,12 @@
 body{
-    background-color: rgb(57, 57, 194);
+    background-color: rgb(81, 81, 145);
     margin: 0;
-    color: blue;
+    user-select: none;
     text-align: center;
 }
 
 h1, h2 {
+    color: blue;
     font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
 }
 
@@ -14,13 +15,13 @@ p, label{
 }
 
 .game-header{
-    background-color: aqua;
+    background-color: rgb(160, 219, 219);
     border-radius: 1rem;
     padding: 1rem;
 }
 
 .player-card, .turn-panel{
-    background-color: azure;
+    background-color: rgb(154, 190, 190);
     border: 2px dashed greenyellow;
     border-radius: 0.9rem;
     padding: 1rem;
@@ -79,7 +80,7 @@ p, label{
     margin-top: 1.2rem;
     padding: 1.2rem;
     border-radius: 1rem;
-    background-color: bisque;
+    background-color: lightgoldenrodyellow;
 }
 
 .answers {
@@ -160,6 +161,15 @@ button:active{
     padding: 0.75rem;
     background-color: lightgoldenrodyellow;
     border-radius: 8px;
+    height: auto;
+}
+
+@media(max-width: 1350px){
+    .board {
+        grid-template-columns: repeat(5,1fr);
+        grid-template-rows: repeat(6,70px);
+        height: auto;
+    }
 }
 
 .space {
@@ -247,12 +257,13 @@ button:disabled {
     padding-bottom: 10px;
     background-color: darkslategrey;
     border-radius: 1rem;
+    color: azure;
 }
 
 
-[data-category="maantieto"] {background-color: #205ea5;}
-[data-category="yleistieto"] {background-color: #d70d7c;}
-[data-category="historia"] {background-color: #e91908;}
-[data-category="taide ja kulttuuri"] {background-color: #753ca9;}
-[data-category="tiede"] {background-color: #03923c;}
-[data-category="urheilu"] {background-color: #eb700a;}
+[data-category="maantieto"] {background-color: #205ea5; width: 77px;}
+[data-category="yleistieto"] {background-color: #d70d7c; width: 77px;}
+[data-category="historia"] {background-color: #e91908; width: 77px;}
+[data-category="taide ja kulttuuri"] {background-color: #753ca9; width: 77px;}
+[data-category="tiede"] {background-color: #03923c; width: 77px;}
+[data-category="urheilu"] {background-color: #eb700a; width: 77px;}
