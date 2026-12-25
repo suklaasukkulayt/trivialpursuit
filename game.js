@@ -51,8 +51,11 @@ const gameState = {
 
 let canRollDice = false;
 let gameEnded = false;
+const gameModeSelect = document.querySelector("#p-count");
+const opponentName = document.querySelector("#opponent-name");
+const opponentImage = document.querySelector("#opponent-image");
 rollButton.addEventListener("click", rollDice);
-startButton.addEventListener("click", () => rollDice("start"));
+startButton.addEventListener("click", () => { updateParticipantLabels(); rollDice("start"); });
 createBoard();
 updateTokens();
 updatePlayerCard();
@@ -65,6 +68,24 @@ function getBoardDimensions() {
     }
     return { cols: 7, rows: 4 };
 }
+
+function isTwoPlayerMode() {
+    return gameModeSelect.value === "2";
+}
+
+function updateParticipantLabels() {
+    const twoPlayers = isTwoPlayerMode();
+    gameState.player.name = twoPlayers ? "Player 1" : "Player";
+    gameState.ai.name = twoPlayers ? "Player 2" : "AI";
+    document.querySelector("#player-name").textContent = gameState.player.name;
+    opponentName.textContent = gameState.ai.name;
+    opponentImage.src = twoPlayers ? "./graphics/player.png" : "./graphics/ai.png";
+    opponentImage.classList.add(twoPlayers ? "player-image" : "ai-image");
+    opponentImage.classList.remove(twoPlayers ? "ai-image" : "player-image");
+}
+
+gameModeSelect.addEventListener("change", updateParticipantLabels);
+updateParticipantLabels();
 
 function createBoardCoordinates(cols, rows){
     const coordinates = [];
@@ -123,8 +144,8 @@ function updateTokens() {
     document.querySelectorAll(".token").forEach((token) => {
         token.remove();
     });
-    addToken(gameState.player.position, "P", "player-token");
-    addToken(gameState.ai.position, "AI", "ai-token");
+    addToken(gameState.player.position, isTwoPlayerMode() ? "P1" : "P", "player-token");
+    addToken(gameState.ai.position, isTwoPlayerMode() ? "P2" : "AI", "ai-token");
 }
 
 function addToken(position, text, className) {
@@ -141,12 +162,13 @@ function addToken(position, text, className) {
 async function rollDice(start) {
     if (start === "start"){
         startButton.disabled = true;
+        gameModeSelect.disabled = true;
         document.getElementById("difficulty").disabled = true;
         document.getElementById("ai-level").disabled = true;
         document.getElementById("range").disabled = true;
         document.getElementById("language").disabled = true;
     }
-    if ((!canRollDice && start !== "start") || gameEnded || gameState.currentTurn !== "player") {
+    if ((!canRollDice && start !== "start") || gameEnded || (gameState.currentTurn !== "player" && !(isTwoPlayerMode() && gameState.currentTurn === "ai"))){
         return;
     } else {
         canRollDice = false;
@@ -162,21 +184,100 @@ async function rollDice(start) {
 
         diceElement.textContent = result;
         await new Promise(resolve => setTimeout(resolve, 300));
-        await movePlayer(result);
+        if (gameState.currentTurn === "player") {
+            await movePlayer(result);
+        } else {
+            await moveSecondPlayer(result);
+        }
     }
 }
 
-
 function updateTurnUI() {
+    const twoPlayers = isTwoPlayerMode();
     if (gameState.currentTurn === "player") {
-        turnName.textContent = "Player";
+        turnName.textContent = twoPlayers ? "Player 1" : "Player";
         rollButton.disabled = !canRollDice;
     } else if (gameState.currentTurn === "ai") {
-        turnName.textContent = "AI";
-        rollButton.disabled = true;
+        turnName.textContent = twoPlayers ? "Player 2" : "AI";
+        rollButton.disabled = !twoPlayers || !canRollDice;
     } else {
         rollButton.disabled = true;
     }
+}
+
+async function moveSecondPlayer(steps) {
+    let category;
+    for (let stepsMoved = 0; stepsMoved < steps; stepsMoved += 1) {
+        gameState.ai.position = (gameState.ai.position + 1) % BOARD_SIZE;
+        updateTokens();
+        category = getCategoryAtPosition(gameState.ai.position);
+        aiQuestionUI.category.textContent = category.name;
+        await wait(300);
+    }
+
+    hideQuestionPanels();
+    aiQuestionUI.panel.classList.remove("hidden");
+    aiQuestionUI.category.textContent = category.name;
+    aiQuestionUI.text.textContent = "Generating question...";
+    aiQuestionUI.answers.innerHTML = "";
+    aiQuestionUI.feedback.textContent = "";
+    try {
+        const question = await fetchQuestion(category.id);
+        showSecondPlayerQuestion(question, category);
+    } catch (error) {
+        aiQuestionUI.text.textContent = "Question load failed!";
+        aiQuestionUI.feedback.textContent = error.message;
+        canRollDice = true;
+        updateTurnUI();
+    }
+}
+
+function showSecondPlayerQuestion(question, category) {
+    hideQuestionPanels();
+    aiQuestionUI.panel.classList.remove("hidden");
+    aiQuestionUI.category.textContent = category.name;
+    aiQuestionUI.text.textContent = question.question;
+    aiQuestionUI.answers.innerHTML = "";
+    aiQuestionUI.feedback.textContent = "";
+
+    question.answers.forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.className = "answerButton";
+        button.textContent = answer;
+        button.addEventListener("click", () => {
+            checkSecondPlayerAnswer(index, question, category);
+        });
+        aiQuestionUI.answers.append(button);
+    });
+}
+
+function checkSecondPlayerAnswer(selectedIndex, question, category) {
+    const isCorrect = selectedIndex === question.correctAnswer;
+    const buttons = aiQuestionUI.answers.querySelectorAll(".answerButton");
+    buttons.forEach(button => button.disabled = true);
+
+    if (!isCorrect) {
+        buttons[selectedIndex].classList.add("incorrect");
+    }
+
+    buttons[question.correctAnswer].classList.add("correct");
+    const explanation = question.explanation ? " " + question.explanation : "";
+
+    if (isCorrect) {
+        gameState.ai.collectedCategories.add(category.id);
+        updateAiCard();
+        aiQuestionUI.feedback.textContent = "Correct!" + explanation;
+        if (hasWon(gameState.ai)) {
+            endGame(gameState.ai.name);
+            return;
+        }
+        gameState.currentTurn = "ai";
+    } else {
+        aiQuestionUI.feedback.textContent = "Incorrect! The correct answer was " + question.answers[question.correctAnswer] + ". " + question.explanation + " Player 1's turn!";
+        gameState.currentTurn = "player";
+    }
+    canRollDice = true;
+    updateTurnUI();
 }
 
 function hideQuestionPanels() {
@@ -257,7 +358,7 @@ function checkPlayerAnswer(selectedIndex, question, category) {
         updatePlayerCard();
 
         if (hasWon(gameState.player)) {
-            endGame("Player");
+            endGame(gameState.player.name);
             return;
         }
 
@@ -267,12 +368,11 @@ function checkPlayerAnswer(selectedIndex, question, category) {
         return;
     }
     const correctAnswerText = question.answers[question.correctAnswer];
-    playerQuestionUI.feedback.textContent = "Incorrect, the correct answer was " + correctAnswerText + ". " + question.explanation + " AI's turn!";
+    playerQuestionUI.feedback.textContent = "Incorrect, the correct answer was " + correctAnswerText + ". " + question.explanation + " " + gameState.ai.name + "'s turn!";
     gameState.currentTurn = "ai";
-    canRollDice = false;
+    canRollDice = isTwoPlayerMode();
     updateTurnUI();
-    setTimeout(() => { playAiTurn(); }, 4000);
-}
+    if (!isTwoPlayerMode()) { setTimeout(() => { playAiTurn(); }, 4200); } }
 
 function updateCategoryCard(participant, countElement, categoriesElement) {
     categoriesElement.innerHTML = "";
@@ -491,7 +591,7 @@ async function answerAiQuestion(question, category) {
         aiQuestionUI.feedback.textContent = "AI answered correctly and gets another turn! " + question.explanation;
 
         if (hasWon(gameState.ai)) {
-            endGame("AI");
+            endGame(gameState.ai.name);
             return;
         }
 

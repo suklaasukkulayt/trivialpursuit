@@ -36,11 +36,17 @@
                 <option value="16-18">16-18</option>
             </select>
 
-            <label for="language">Language</label>
+            <label for="language">Language:</label>
             <select id="language" name="language" class="ai-level-select">
                 <option value="englanti" selected>English</option>
                 <option value="suomi">Finnish</option>
                 <option value="ruotsi">Swedish</option>
+            </select>
+
+            <label for="p-count">Player count:</label>
+            <select id="p-count" name="p-count" class="ai-level-select">
+                <option value="1" selected>1 player (vs AI)</option>
+                <option value="2">2 players</option>
             </select>
             
             <br>
@@ -50,7 +56,7 @@
     
     <section class="status-panel">
         <article class="player-card">
-            <h2>Player</h2>
+            <h2 id="player-name">Player</h2>
             <img src="./graphics/player.png" class="player-image">
             <p>Collected categories: <strong id="player-category-count">0/6</strong></p>
             <div id="player-categories" class="category-collection"></div>
@@ -76,8 +82,8 @@
             </section>
 
             <article class="player-card">
-                <h2>AI</h2>
-                <img src="./graphics/ai.png" class="ai-image">
+                <h2 id="opponent-name">AI</h2>
+                <img id="opponent-image" src="./graphics/ai.png" class="ai-image">
                 <p>Collected categories: <strong id="ai-category-count">0/6</strong></p>
                 <div id="ai-categories" class="category-collection"></div>
 
