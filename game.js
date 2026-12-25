@@ -327,6 +327,7 @@ function getCategoryAtPosition(position){
 
 const difficultySelect = document.getElementById("difficulty");
 const ageGroup = document.getElementById("range");
+const language = document.getElementById("language");
 
 async function fetchQuestion(category) {
     const response = await fetch(API_URL,{
@@ -339,7 +340,7 @@ async function fetchQuestion(category) {
             difficulty: difficultySelect.value,
             ageGroup: ageGroup.value,
             count: 1,
-            language: "englanti"
+            language: language.value
         })
     });
 
