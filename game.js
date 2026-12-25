@@ -144,6 +144,7 @@ async function rollDice(start) {
         document.getElementById("difficulty").disabled = true;
         document.getElementById("ai-level").disabled = true;
         document.getElementById("range").disabled = true;
+        document.getElementById("language").disabled = true;
     }
     if ((!canRollDice && start !== "start") || gameEnded || gameState.currentTurn !== "player") {
         return;
@@ -208,7 +209,7 @@ async function movePlayer(steps){
         console.log(error);
         playerQuestionUI.text.textContent = "ABORT MISSION: " + error + " (Question load failed!)";
         if (error.status === 429){
-            playerQuestionUI.feedback.textContent = "Too many requests, wait 15 minutes and try again";
+            playerQuestionUI.feedback.textContent = "Too many requests, wait a few minutes and try again";
         } else {
             playerQuestionUI.feedback.textContent = error.message;
         }
@@ -424,7 +425,7 @@ async function moveAi(steps) {
     } catch (error) {
         console.error(error);
         if (error.status === 429){
-            aiQuestionUI.text.textContent = "Question load failed! Too many requests, wait 15 minutes and try again";
+            aiQuestionUI.text.textContent = "Question load failed! Too many requests, wait a few minutes and try again";
         } else{
             aiQuestionUI.text.textContent = "Question load failed!";
         }

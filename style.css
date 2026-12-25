@@ -1,5 +1,5 @@
 body{
-    background-color: rgb(81, 81, 145);
+    background-color: rgb(62, 62, 99);
     margin: 0;
     user-select: none;
     text-align: center;
@@ -261,9 +261,9 @@ button:disabled {
 }
 
 
-[data-category="maantieto"] {background-color: #205ea5; width: 77px;}
-[data-category="yleistieto"] {background-color: #d70d7c; width: 77px;}
-[data-category="historia"] {background-color: #e91908; width: 77px;}
-[data-category="taide ja kulttuuri"] {background-color: #753ca9; width: 77px;}
-[data-category="tiede"] {background-color: #03923c; width: 77px;}
-[data-category="urheilu"] {background-color: #eb700a; width: 77px;}
+[data-category="maantieto"] {background-color: #205ea5; width: 78px; font-size: 14px;}
+[data-category="yleistieto"] {background-color: #d70d7c; width: 78px; font-size: 14px;}
+[data-category="historia"] {background-color: #e91908; width: 78px; font-size: 14px;}
+[data-category="taide ja kulttuuri"] {background-color: #753ca9; width: 78px; font-size: 14px;}
+[data-category="tiede"] {background-color: #03923c; width: 78px; font-size: 14px;}
+[data-category="urheilu"] {background-color: #eb700a; width: 78px; font-size: 14px;}
