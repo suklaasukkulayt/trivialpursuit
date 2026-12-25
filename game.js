@@ -162,11 +162,11 @@ function addToken(position, text, className) {
 async function rollDice(start) {
     if (start === "start"){
         startButton.disabled = true;
-        gameModeSelect.disabled = true;
         document.getElementById("difficulty").disabled = true;
         document.getElementById("ai-level").disabled = true;
         document.getElementById("range").disabled = true;
         document.getElementById("language").disabled = true;
+        document.getElementById("p-count").disabled = true;
     }
     if ((!canRollDice && start !== "start") || gameEnded || (gameState.currentTurn !== "player" && !(isTwoPlayerMode() && gameState.currentTurn === "ai"))){
         return;
@@ -372,7 +372,7 @@ function checkPlayerAnswer(selectedIndex, question, category) {
     gameState.currentTurn = "ai";
     canRollDice = isTwoPlayerMode();
     updateTurnUI();
-    if (!isTwoPlayerMode()) { setTimeout(() => { playAiTurn(); }, 4200); } }
+    if (!isTwoPlayerMode()) { setTimeout(() => { playAiTurn(); }, 5000); } }
 
 function updateCategoryCard(participant, countElement, categoriesElement) {
     categoriesElement.innerHTML = "";
