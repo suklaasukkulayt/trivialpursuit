@@ -412,6 +412,7 @@ async function startTimer(player, question){
     const ui = player === 1 ? playerQuestionUI : aiQuestionUI;
         for(var i = 15; i >= 0; i--){
             if (timerStopped) {
+                timeText.style.color = "black";
                 timeText.textContent = "Time remaining: 15s/15s";
                 return;
             }
@@ -483,34 +484,62 @@ function getCategoryAtPosition(position){
 const difficultySelect = document.getElementById("difficulty");
 const ageGroup = document.getElementById("range");
 const language = document.getElementById("language");
+const QUESTION_CACHE_STORAGE_KEY = "trivialPursuitQuestionCache:v1";
+let questionCache = {};
+
+try {
+    const saved = JSON.parse(localStorage.getItem(QUESTION_CACHE_STORAGE_KEY) || "{}");
+    if (saved && typeof saved === "object" && !Array.isArray(saved)) {
+        questionCache = saved;
+    }
+} catch {}
+
+function saveQuestionCache() {
+    try {
+        localStorage.setItem(QUESTION_CACHE_STORAGE_KEY, JSON.stringify(questionCache));
+    } catch (error) {
+        console.warn("Could not save question cache:", error);
+    }
+}
 
 async function fetchQuestion(category) {
-    const response = await fetch(API_URL,{
-        method: "POST",
-        headers: {
-            "Content-Type":"application/json"
-        },
-        body: JSON.stringify({
-            category: category,
-            difficulty: difficultySelect.value,
-            ageGroup: ageGroup.value,
-            count: 1,
-            language: language.value
-        })
-    });
-
-    if (!response.ok){
-        let error = new Error(`Question search failed with error: (${response.status})`);
-        error.status = response.status;
-        throw error;
+    const cacheKey = JSON.stringify([category, difficultySelect.value, ageGroup.value, language.value]);
+    if (!Array.isArray(questionCache[cacheKey])) {
+        questionCache[cacheKey] = [];
     }
 
-    const data = await response.json();
-    console.log(data);
-    if (!Array.isArray(data.questions) || !data.questions[0]) {
-        throw new Error("Backend didn't return a question.");
+    if (questionCache[cacheKey].length === 0) {
+        const response = await fetch(API_URL,{
+            method: "POST",
+            headers: {
+                "Content-Type":"application/json"
+            },
+            body: JSON.stringify({
+                category: category,
+                difficulty: difficultySelect.value,
+                ageGroup: ageGroup.value,
+                count: 4,
+                language: language.value
+            })
+        });
+
+        if (!response.ok){
+            let error = new Error(`Question search failed with error: (${response.status})`);
+            error.status = response.status;
+            throw error;
+        }
+
+        const data = await response.json();
+        console.log(data);
+        if (!Array.isArray(data.questions) || !data.questions.length) {
+            throw new Error("Backend didn't return any questions.");
+        }
+        questionCache[cacheKey] = data.questions.map(randomizeAnswers);
+        saveQuestionCache();
     }
-    return randomizeAnswers(data.questions[0]);
+    const question = questionCache[cacheKey].shift();
+    saveQuestionCache();
+    return question;
 }
 
 function randomizeAnswers(question) {

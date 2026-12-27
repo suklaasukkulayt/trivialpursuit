@@ -29,7 +29,6 @@ Made for the Hack Club event [Phantom](https://phantom.hackclub.com)!
 - Custom question backend (NOT made by me!)
 For backend docs, see [BACKEND.md](./BACKEND.md).  
 
-#### Note: The question backend is limited to 30 requests per 15 mins, so if you play more than that, you will need to wait a bit.  
 
 ## AI usage:
 AI is used for debugging, some code explaining and help for situations where I can't get something to work.  
