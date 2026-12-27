@@ -84,6 +84,8 @@ function updateParticipantLabels() {
     opponentImage.src = twoPlayers ? "./graphics/player2.png" : "./graphics/ai.png";
     opponentImage.classList.add(twoPlayers ? "player-image" : "ai-image");
     opponentImage.classList.remove(twoPlayers ? "ai-image" : "player-image");
+    document.getElementById("ai-level").style.display = twoPlayers ? "none" : "";
+    document.getElementById("ai-label").style.display = twoPlayers ? "none" : "";
 }
 
 gameModeSelect.addEventListener("change", updateParticipantLabels);
