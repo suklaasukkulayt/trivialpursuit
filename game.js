@@ -149,6 +149,11 @@ function updateTokens() {
     addToken(gameState.ai.position, isTwoPlayerMode() ? "P2" : "AI", "ai-token");
 }
 
+function scrollToBottom() {
+    const ui = gameState.currentTurn === "player" ? playerQuestionUI : aiQuestionUI;
+    ui.panel.scrollIntoView({ behavior: "smooth", block: "end" });
+}
+
 function addToken(position, text, className) {
     const space = document.querySelector(`[data-space-index="${position}"]`);
     if (!space){
@@ -250,6 +255,7 @@ function showSecondPlayerQuestion(question, category) {
         });
         aiQuestionUI.answers.append(button);
     });
+    scrollToBottom()
     timerStopped = false;
     startTimer(2, question);
 }
@@ -340,6 +346,7 @@ function showPlayerQuestion(question, category){
         });
         playerQuestionUI.answers.append(button);
     });
+    scrollToBottom()
     timerStopped = false;
     startTimer(1, question);
 }
@@ -594,6 +601,9 @@ function showAiQuestion(question, category) {
         button.disabled = true;
         aiQuestionUI.answers.append(button);
     });
+    scrollToBottom()
+    timerStopped = false;
+    startTimer(2, question);
 }
 
 
@@ -613,6 +623,7 @@ function chooseAiAnswer(question, aiWasCorrect) {
 
 
 async function answerAiQuestion(question, category) {
+    timerStopped = true;
     if (gameEnded || gameState.currentTurn !== "ai") {
         return;
     }
@@ -644,7 +655,7 @@ async function answerAiQuestion(question, category) {
     const correctAnswerText = question.answers[question.correctAnswer];
     aiQuestionUI.feedback.textContent = "AI answered incorrectly. The correct answer was " + correctAnswerText + ". " + question.explanation + " Your turn!";
     gameState.currentTurn = "player";
-    await wait(1800);
+    await wait(5000);
     hideQuestionPanels();
     canRollDice = true;
     updateTurnUI();

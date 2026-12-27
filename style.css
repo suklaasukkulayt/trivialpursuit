@@ -16,7 +16,7 @@ p, label{
 
 .game-header{
     background-color: rgb(160, 219, 219);
-    border-radius: 1rem;
+    border-radius: 0 0 1rem 1rem;
     padding: 1rem;
 }
 
