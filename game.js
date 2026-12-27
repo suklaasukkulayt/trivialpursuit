@@ -413,6 +413,11 @@ async function startTimer(player, question){
                 timeText.textContent = "Time remaining: 15s/15s";
                 return;
             }
+            if (i <= 5){
+                timeText.style.color = "red";
+            } else {
+                timeText.style.color = "black";
+            }
             if (i === 0){
                 timerStopped = true;
                 timeText.textContent = "Time's up!";
