@@ -14,6 +14,7 @@ const headerElement = document.querySelector("#game-header")
 const diceElement = document.querySelector("#dice");
 const rollButton = document.querySelector("#roll-button");
 const startButton = document.querySelector("#start-button");
+const timeText = document.querySelector("#time-text");
 const playerQuestionUI = {
     panel: document.querySelector("#player-question-panel"),
     category: document.querySelector("#player-question-category"),
@@ -61,6 +62,7 @@ updateTokens();
 updatePlayerCard();
 updateAiCard();
 updateTurnUI();
+let timerStopped = true;
 
 function getBoardDimensions() {
     if (window.innerWidth <= 1350) {
@@ -79,7 +81,7 @@ function updateParticipantLabels() {
     gameState.ai.name = twoPlayers ? "Player 2" : "AI";
     document.querySelector("#player-name").textContent = gameState.player.name;
     opponentName.textContent = gameState.ai.name;
-    opponentImage.src = twoPlayers ? "./graphics/player.png" : "./graphics/ai.png";
+    opponentImage.src = twoPlayers ? "./graphics/player2.png" : "./graphics/ai.png";
     opponentImage.classList.add(twoPlayers ? "player-image" : "ai-image");
     opponentImage.classList.remove(twoPlayers ? "ai-image" : "player-image");
 }
@@ -106,7 +108,6 @@ function createBoardCoordinates(cols, rows){
         coordinates.push({row, column: 1});
     }
 
-    console.log(coordinates);
     return coordinates;
 }
 
@@ -249,9 +250,12 @@ function showSecondPlayerQuestion(question, category) {
         });
         aiQuestionUI.answers.append(button);
     });
+    timerStopped = false;
+    startTimer(2, question);
 }
 
 function checkSecondPlayerAnswer(selectedIndex, question, category) {
+    timerStopped = true;
     const isCorrect = selectedIndex === question.correctAnswer;
     const buttons = aiQuestionUI.answers.querySelectorAll(".answerButton");
     buttons.forEach(button => button.disabled = true);
@@ -336,10 +340,13 @@ function showPlayerQuestion(question, category){
         });
         playerQuestionUI.answers.append(button);
     });
+    timerStopped = false;
+    startTimer(1, question);
 }
 
 
 function checkPlayerAnswer(selectedIndex, question, category) {
+    timerStopped = true;
     const isCorrect = selectedIndex === question.correctAnswer;
     const buttons = playerQuestionUI.answers.querySelectorAll(".answerButton");
     buttons.forEach((button) => {
@@ -390,6 +397,39 @@ function updateCategoryCard(participant, countElement, categoriesElement) {
 
         categoriesElement.append(chip);
     });
+}
+
+async function startTimer(player, question){
+    const ui = player === 1 ? playerQuestionUI : aiQuestionUI;
+        for(var i = 15; i >= 0; i--){
+            if (timerStopped) {
+                timeText.textContent = "Time remaining: 15s/15s";
+                return;
+            }
+            if (i === 0){
+                timerStopped = true;
+                timeText.textContent = "Time's up!";
+                playerQuestionUI.text.textContent = "Time's up!";
+                const buttons = ui.answers.querySelectorAll(".answerButton");
+                buttons.forEach(button => button.disabled = true);
+                buttons[question.correctAnswer].classList.add("correct");
+                ui.feedback.textContent = "The correct answer was " + question.answers[question.correctAnswer] + ".";
+
+                if (player === 1){
+                    gameState.currentTurn = "ai";
+                } else {
+                    gameState.currentTurn = "player";
+                }
+                canRollDice = isTwoPlayerMode();
+                updateTurnUI();
+                if (player === 1 && !isTwoPlayerMode()) {
+                    setTimeout(() => playAiTurn(), 5000);
+                }
+                return;
+            } 
+                timeText.textContent = "Time remaining: " + i + "s/15s";
+                await wait(1000);
+        }
 }
 
 function updatePlayerCard() {
@@ -596,7 +636,7 @@ async function answerAiQuestion(question, category) {
         }
 
         gameState.currentTurn = "ai";
-        await wait(2300);
+        await wait(5000);
         playAiTurn();
         return;
     }

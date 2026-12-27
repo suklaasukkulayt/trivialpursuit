@@ -5,7 +5,7 @@ body{
     text-align: center;
 }
 
-h1, h2 {
+h1, h2, h3 {
     color: rgb(0, 0, 255);
     font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
 }
@@ -214,6 +214,11 @@ button:active{
 }
 
 .category-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    height: 3rem;
     padding: 0.35rem 0.6rem;
     border: 2px solid transparent;
     border-radius: 999px;
@@ -222,6 +227,7 @@ button:active{
     color: white;
     opacity: 0.4;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    text-align: center;
 }
 
 .category-chip.collected {
@@ -260,6 +266,16 @@ button:disabled {
     color: azure;
 }
 
+#time-div {
+    display: flex;
+    position: absolute;
+    height: fit-content;
+    width: fit-content;
+    margin: 0;
+    margin-top: -20px;
+    padding: 0;
+}
+
 
 [data-category="maantieto"] {background-color: #205ea5; width: 78px; font-size: 14px;}
 [data-category="yleistieto"] {background-color: #d70d7c; width: 78px; font-size: 14px;}
@@ -267,3 +283,6 @@ button:disabled {
 [data-category="taide ja kulttuuri"] {background-color: #753ca9; width: 78px; font-size: 14px;}
 [data-category="tiede"] {background-color: #03923c; width: 78px; font-size: 14px;}
 [data-category="urheilu"] {background-color: #eb700a; width: 78px; font-size: 14px;}
+.category-chip[data-category] {
+    width: 97px;
+}
